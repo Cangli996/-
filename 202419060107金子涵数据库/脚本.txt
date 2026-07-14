@@ -1,0 +1,292 @@
+/*==============================================================*/
+/* DBMS name:      Microsoft SQL Server 2008                    */
+/* Created on:     2023/6/19 22:29:47                           */
+/*==============================================================*/
+
+
+if exists (select 1
+   from sys.sysreferences r join sys.sysobjects o on (o.id = r.constid and o.type = 'F')
+   where r.fkeyid = object_id('Teacher') and o.name = 'FK_TEACHER_协助管理_MANGER')
+alter table Teacher
+   drop constraint FK_TEACHER_协助管理_MANGER
+go
+
+if exists (select 1
+   from sys.sysreferences r join sys.sysobjects o on (o.id = r.constid and o.type = 'F')
+   where r.fkeyid = object_id('student') and o.name = 'FK_STUDENT_咨询管理_MANGER')
+alter table student
+   drop constraint FK_STUDENT_咨询管理_MANGER
+go
+
+if exists (select 1
+   from sys.sysreferences r join sys.sysobjects o on (o.id = r.constid and o.type = 'F')
+   where r.fkeyid = object_id('授课') and o.name = 'FK_授课_授课_COURSE')
+alter table 授课
+   drop constraint FK_授课_授课_COURSE
+go
+
+if exists (select 1
+   from sys.sysreferences r join sys.sysobjects o on (o.id = r.constid and o.type = 'F')
+   where r.fkeyid = object_id('授课') and o.name = 'FK_授课_授课2_TEACHER')
+alter table 授课
+   drop constraint FK_授课_授课2_TEACHER
+go
+
+if exists (select 1
+   from sys.sysreferences r join sys.sysobjects o on (o.id = r.constid and o.type = 'F')
+   where r.fkeyid = object_id('选课') and o.name = 'FK_选课_选课_COURSE')
+alter table 选课
+   drop constraint FK_选课_选课_COURSE
+go
+
+if exists (select 1
+   from sys.sysreferences r join sys.sysobjects o on (o.id = r.constid and o.type = 'F')
+   where r.fkeyid = object_id('选课') and o.name = 'FK_选课_选课2_STUDENT')
+alter table 选课
+   drop constraint FK_选课_选课2_STUDENT
+go
+
+if exists (select 1
+            from  sysindexes
+           where  id    = object_id('Teacher')
+            and   name  = '协助管理_FK'
+            and   indid > 0
+            and   indid < 255)
+   drop index Teacher.协助管理_FK
+go
+
+if exists (select 1
+            from  sysobjects
+           where  id = object_id('Teacher')
+            and   type = 'U')
+   drop table Teacher
+go
+
+if exists (select 1
+            from  sysobjects
+           where  id = object_id('course')
+            and   type = 'U')
+   drop table course
+go
+
+if exists (select 1
+            from  sysobjects
+           where  id = object_id('manger')
+            and   type = 'U')
+   drop table manger
+go
+
+if exists (select 1
+            from  sysindexes
+           where  id    = object_id('student')
+            and   name  = '咨询管理_FK'
+            and   indid > 0
+            and   indid < 255)
+   drop index student.咨询管理_FK
+go
+
+if exists (select 1
+            from  sysobjects
+           where  id = object_id('student')
+            and   type = 'U')
+   drop table student
+go
+
+if exists (select 1
+            from  sysindexes
+           where  id    = object_id('授课')
+            and   name  = '授课_FK'
+            and   indid > 0
+            and   indid < 255)
+   drop index 授课.授课_FK
+go
+
+if exists (select 1
+            from  sysindexes
+           where  id    = object_id('授课')
+            and   name  = '授课2_FK'
+            and   indid > 0
+            and   indid < 255)
+   drop index 授课.授课2_FK
+go
+
+if exists (select 1
+            from  sysobjects
+           where  id = object_id('授课')
+            and   type = 'U')
+   drop table 授课
+go
+
+if exists (select 1
+            from  sysindexes
+           where  id    = object_id('选课')
+            and   name  = '选课_FK'
+            and   indid > 0
+            and   indid < 255)
+   drop index 选课.选课_FK
+go
+
+if exists (select 1
+            from  sysindexes
+           where  id    = object_id('选课')
+            and   name  = '选课2_FK'
+            and   indid > 0
+            and   indid < 255)
+   drop index 选课.选课2_FK
+go
+
+if exists (select 1
+            from  sysobjects
+           where  id = object_id('选课')
+            and   type = 'U')
+   drop table 选课
+go
+
+/*==============================================================*/
+/* Table: Teacher                                               */
+/*==============================================================*/
+create table Teacher (
+   tid                  int                  not null,
+   mid                  int                  null,
+   tname                int                  not null,
+   tsex                 smallint             not null,
+   tnation              varchar(20)          not null,
+   tnative              varchar(20)          not null,
+   constraint PK_TEACHER primary key nonclustered (tid)
+)
+go
+
+/*==============================================================*/
+/* Index: 协助管理_FK                                               */
+/*==============================================================*/
+create index 协助管理_FK on Teacher (
+mid ASC
+)
+go
+
+/*==============================================================*/
+/* Table: course                                                */
+/*==============================================================*/
+create table course (
+   cid                  int                  not null,
+   cname                int                  not null,
+   ctime                int                  not null,
+   cf                   varchar(20)          not null,
+   constraint PK_COURSE primary key nonclustered (cid)
+)
+go
+
+/*==============================================================*/
+/* Table: manger                                                */
+/*==============================================================*/
+create table manger (
+   mid                  int                  not null,
+   mnane                varchar(20)          not null,
+   constraint PK_MANGER primary key nonclustered (mid)
+)
+go
+
+/*==============================================================*/
+/* Table: student                                               */
+/*==============================================================*/
+create table student (
+   sid                  int                  not null,
+   mid                  int                  null,
+   sname                int                  not null,
+   ssex                 smallint             not null,
+   snation              varchar(20)          not null,
+   snative              varchar(20)          not null,
+   constraint PK_STUDENT primary key nonclustered (sid)
+)
+go
+
+/*==============================================================*/
+/* Index: 咨询管理_FK                                               */
+/*==============================================================*/
+create index 咨询管理_FK on student (
+mid ASC
+)
+go
+
+/*==============================================================*/
+/* Table: 授课                                                    */
+/*==============================================================*/
+create table 授课 (
+   cid                  int                  not null,
+   tid                  int                  not null,
+   constraint PK_授课 primary key nonclustered (cid, tid)
+)
+go
+
+/*==============================================================*/
+/* Index: 授课2_FK                                                */
+/*==============================================================*/
+create index 授课2_FK on 授课 (
+tid ASC
+)
+go
+
+/*==============================================================*/
+/* Index: 授课_FK                                                 */
+/*==============================================================*/
+create index 授课_FK on 授课 (
+cid ASC
+)
+go
+
+/*==============================================================*/
+/* Table: 选课                                                    */
+/*==============================================================*/
+create table 选课 (
+   cid                  int                  not null,
+   sid                  int                  not null,
+   constraint PK_选课 primary key nonclustered (cid, sid)
+)
+go
+
+/*==============================================================*/
+/* Index: 选课2_FK                                                */
+/*==============================================================*/
+create index 选课2_FK on 选课 (
+sid ASC
+)
+go
+
+/*==============================================================*/
+/* Index: 选课_FK                                                 */
+/*==============================================================*/
+create index 选课_FK on 选课 (
+cid ASC
+)
+go
+
+alter table Teacher
+   add constraint FK_TEACHER_协助管理_MANGER foreign key (mid)
+      references manger (mid)
+go
+
+alter table student
+   add constraint FK_STUDENT_咨询管理_MANGER foreign key (mid)
+      references manger (mid)
+go
+
+alter table 授课
+   add constraint FK_授课_授课_COURSE foreign key (cid)
+      references course (cid)
+go
+
+alter table 授课
+   add constraint FK_授课_授课2_TEACHER foreign key (tid)
+      references Teacher (tid)
+go
+
+alter table 选课
+   add constraint FK_选课_选课_COURSE foreign key (cid)
+      references course (cid)
+go
+
+alter table 选课
+   add constraint FK_选课_选课2_STUDENT foreign key (sid)
+      references student (sid)
+go
+
